@@ -42,8 +42,7 @@
 
   --radius-panel: 8px;
   --radius-chip: 12px;
-  --radius-media: 12px;
-  --radius-image: 6px;
+  --radius-media: 16px;
   --shadow-soft: none;
 
   /* Dark palette. Applied when html[data-luoh-theme] is 'dark', or when it is
@@ -647,27 +646,18 @@ body::before {
     linear-gradient(to left, rgba(28, 25, 23, 0.035), transparent 12%);
 }
 
-/* ===== Media: restrained, borderless photo corners ===== */
+/* ===== Media: full-width, centered (drop legacy -12px offset) ===== */
 
-.content img:not(.tg-emoji, .sticker, .link_preview_image, .modal-img, .image-preview-wrap img) {
+/* The v0.1.8 --box-margin (12px) width offset is gone in v0.3.0's layout;
+   images and the video card now fill the content column and center. */
+.content img:not(.tg-emoji):not(.sticker):not(.link_preview_image):not(.modal-img) {
   width: 100%;
   margin-inline: auto;
-  border-radius: var(--radius-image);
 }
 
 .content .image-list-container {
-  --media-border-radius: var(--radius-image);
   width: 100%;
   margin-inline: auto;
-}
-
-.content .image-list-container .image-preview-wrap {
-  overflow: hidden;
-}
-
-.content :is(.link_preview_image, .modal-img) {
-  border: 0;
-  border-radius: var(--radius-image);
 }
 
 .link-preview-video-wrap {
@@ -676,7 +666,7 @@ body::before {
   width: 100%;
   aspect-ratio: 16 / 9;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-media);
+  border-radius: 12px;
   overflow: hidden;
   background: #000;
 }
