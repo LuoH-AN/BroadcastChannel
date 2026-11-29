@@ -19,12 +19,20 @@ export interface MessageAssetOptions extends IndexedStaticProxyOptions {
   title?: string
 }
 
+export interface ForwardedSource {
+  name: string
+  href?: string
+}
+
+export type ForwardedSourceLoader = (id: string) => Promise<ForwardedSource | undefined>
+
 export interface ExtractPostOptions {
   channel: string
   telegramHost: string
   staticProxy: string
   index?: number
   reactionsEnabled?: boolean
+  loadForwardedSource?: ForwardedSourceLoader
   /** Search term used to highlight matches inside post content. */
   q?: string
 }

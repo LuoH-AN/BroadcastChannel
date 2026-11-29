@@ -154,7 +154,7 @@ function rewriteTagLinksAndCollectTags($: CheerioAPI, content: MessageSelection)
   return tags
 }
 
-function renderPostContent(
+async function renderPostContent(
   $: CheerioAPI,
   message: MessageSelection,
   content: MessageSelection,
@@ -164,14 +164,15 @@ function renderPostContent(
     index: number
     id: string
     title: string
+    loadForwardedSource?: ExtractPostOptions['loadForwardedSource']
   },
-): string {
-  const { channel, staticProxy, index, id, title } = options
+): Promise<string> {
+  const { channel, staticProxy, index, id, title, loadForwardedSource } = options
 
   const linkPreviewVideo = getLinkPreviewVideo($, message)
 
   return [
-    getForwardedFrom($, message),
+    await getForwardedFrom($, message, loadForwardedSource && (() => loadForwardedSource(id))),
     getReply($, message, { channel }),
     getImages($, message, { staticProxy, id, index, title }),
     getVideo($, message, { staticProxy, index }),
@@ -235,7 +236,7 @@ function getReactions($: CheerioAPI, message: MessageSelection, telegramHost: st
 }
 
 export async function extractPost($: CheerioAPI, item: AnyNode | null, options: ExtractPostOptions): Promise<Post> {
-  const { channel, telegramHost, staticProxy, index = 0, reactionsEnabled, q = '' } = options
+  const { channel, telegramHost, staticProxy, index = 0, reactionsEnabled, q = '', loadForwardedSource } = options
   const message = item ? $(item).find('.tgme_widget_message') : $('.tgme_widget_message')
   normalizeUrlAttributes($, message)
   const hasReplyText = message.find('.js-message_reply_text').length > 0
@@ -249,7 +250,7 @@ export async function extractPost($: CheerioAPI, item: AnyNode | null, options: 
   const id = message.attr('data-post')?.replace(new RegExp(`${channel}/`, 'i'), '') ?? ''
   const tags = rewriteTagLinksAndCollectTags($, content)
   const contentHtml = highlightSearchTerm(
-    renderPostContent($, message, content, { channel, staticProxy, index, id, title }),
+    await renderPostContent($, message, content, { channel, staticProxy, index, id, title, loadForwardedSource }),
     q,
   )
 

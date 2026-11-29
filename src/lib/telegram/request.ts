@@ -1,9 +1,13 @@
 import type { GetChannelInfoParams } from '../../types'
-import type { LoadedChannelDocument } from './types'
+import type { ForwardedSource, ForwardedSourceLoader, LoadedChannelDocument } from './types'
 import * as cheerio from 'cheerio'
 import { defineCachedFunction } from 'ocache'
 import { $fetch } from 'ofetch'
 import { getBooleanEnv, getEnv, getStaticProxy, getTelegramHost } from '../env'
+import { readForwardedSource } from './media/references'
+
+const forwardedSourceBudgetMs = 2000
+const forwardedSourceConcurrency = 4
 
 interface TelegramHtmlParams {
   host: string
@@ -13,6 +17,7 @@ interface TelegramHtmlParams {
   after?: string
   q?: string
   headers: Record<string, string>
+  lookupTimeout?: number
 }
 
 function getRequiredEnv(name: string): string {
@@ -30,7 +35,7 @@ export function getTelegramRequestHeaders(): Record<string, string> {
   }
 }
 
-async function fetchTelegramHtml({ host, channel, id, before, after, q, headers }: TelegramHtmlParams): Promise<string> {
+async function fetchTelegramHtml({ host, channel, id, before, after, q, headers, lookupTimeout }: TelegramHtmlParams): Promise<string> {
   const requestUrl = id
     ? `https://${host}/${channel}/${id}?embed=1&mode=tme`
     : `https://${host}/s/${channel}`
@@ -43,8 +48,8 @@ async function fetchTelegramHtml({ host, channel, id, before, after, q, headers 
       q: q || undefined,
     },
     responseType: 'text',
-    timeout: 15000,
-    retry: 3,
+    timeout: lookupTimeout ?? 15000,
+    retry: lookupTimeout === undefined ? 3 : 0,
     retryDelay: 100,
   })
 }
@@ -54,15 +59,60 @@ const loadTelegramHtml = defineCachedFunction(fetchTelegramHtml, {
   maxAge: 60 * 5,
   // A detached refresh has no Cloudflare waitUntil context and can leave a stuck pending promise.
   swr: false,
-  getKey: ({ host, channel, id, before, after, q }) => JSON.stringify({
+  getKey: ({ host, channel, id, before, after, q, lookupTimeout }) => JSON.stringify({
     host,
     channel,
     id: id || '',
     before: before || '',
     after: after || '',
     q: q || '',
+    // A short-deadline lookup must not share an in-flight full page request.
+    ...(lookupTimeout === undefined ? {} : { forwardedLookup: true }),
   }),
 })
+
+export function createForwardedSourceLoader(host: string, channel: string, fromEmbed = false): ForwardedSourceLoader {
+  // Telegram can omit a forward's name in one view while still exposing it in
+  // another. Bound the total wait and concurrency for this optional metadata.
+  const lanes = Array.from({ length: forwardedSourceConcurrency }, () => Promise.resolve<ForwardedSource | undefined>(undefined))
+  let nextLane = 0
+  let deadline = 0
+
+  return async (id) => {
+    if (!/^[1-9]\d{0,14}$/.test(id)) {
+      return undefined
+    }
+
+    deadline ||= Date.now() + forwardedSourceBudgetMs
+    const lane = nextLane++ % lanes.length
+    const source = lanes[lane]!.then(async () => {
+      const history = { before: String(Number(id) + 1) }
+      const views = fromEmbed ? [history] : [{ id }, history]
+      const postKey = `${channel}/${id}`.toLowerCase()
+
+      for (const [index, view] of views.entries()) {
+        const remaining = deadline - Date.now()
+        if (remaining <= 0) {
+          break
+        }
+        // Leave time for the second view if the embed times out.
+        const lookupTimeout = index < views.length - 1 ? Math.min(remaining, 1000) : remaining
+        const html = await loadTelegramHtml({ host, channel, ...view, headers: getTelegramRequestHeaders(), lookupTimeout }).catch(() => undefined)
+        if (html) {
+          const $ = cheerio.load(html, {}, false)
+          const message = $('.tgme_widget_message').filter((_index, node) => $(node).attr('data-post')?.toLowerCase() === postKey)
+          const attribution = readForwardedSource(message)
+          if (attribution) {
+            return attribution
+          }
+        }
+      }
+      return undefined
+    }).catch(() => undefined)
+    lanes[lane] = source
+    return source
+  }
+}
 
 export async function loadChannelDocument(
   params: GetChannelInfoParams & { id?: string } = {},
