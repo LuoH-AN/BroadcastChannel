@@ -43,6 +43,7 @@
   --radius-panel: 8px;
   --radius-chip: 12px;
   --radius-media: 12px;
+  --radius-image: 6px;
   --shadow-soft: none;
 
   /* Dark palette. Applied when html[data-luoh-theme] is 'dark', or when it is
@@ -337,7 +338,7 @@ pre {
 /* Text link previews and Telegram expandable blocks: give copy room to
    breathe and replace the hard left accent bar against rounded corners
    with a subtle full hairline frame. */
-.content .tgme_widget_message_link_preview:has(.link_preview_site_name) {
+.content .tgme_widget_message_link_preview:has(.link_preview_site_name):not(:has(.link_preview_image)) {
   padding: 0.75rem 1rem;
   border: 1px solid var(--border-color);
   border-left: 1px solid var(--border-color);
@@ -407,33 +408,30 @@ pre {
   border: 1px solid rgba(28, 25, 23, 0.12);
 }
 
-/* Intro = quiet subtitle beneath the channel identity. Keeping it in the
-   body size range with WenKai prose voice preserves a clear hierarchy
-   under h1 (especially on mobile where h1 shrinks to 1.2em) and lets
-   identity + bio breathe together without an extra divider line. */
+/* Original channel introduction, using the same typeface as the body. */
 .channel-description {
-  padding-top: 0.15rem;
-  font-family: var(--font-quote);
-  font-size: 0.98em;
-  font-weight: 400;
-  line-height: 1.65;
-  color: color-mix(in srgb, var(--text-color) 88%, var(--muted-color));
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--heading-color);
   letter-spacing: 0.01em;
   word-break: break-word;
 }
 
 .channel-description p {
-  margin-block: 0.2em;
+  margin-block: 0.25em;
 }
 
-/* ===== Navigation: single bottom hairline separating header from feed ===== */
+/* ===== Navigation: a hairline between the description and navigation ===== */
 
-/* Identity + description sit together above; a single bottom rule closes
-   the header band cleanly instead of slicing the top into three boxes. */
 .site-navigation {
   padding-block: 0.65rem 0.85rem;
-  border-top: 0;
-  border-bottom: 1px solid var(--border-color);
+}
+
+.channel-description + .site-navigation {
+  border-block-start: 1px solid var(--border-color);
 }
 
 .site-navigation > ul {
@@ -649,31 +647,27 @@ body::before {
     linear-gradient(to left, rgba(28, 25, 23, 0.035), transparent 12%);
 }
 
-/* ===== Media: full-width, centered, unified radius and hairline frame ===== */
+/* ===== Media: restrained, borderless photo corners ===== */
 
-/* Single images, masonry grids, and embedded videos share --radius-media
-   and a subtle hairline so light screenshots stay crisp against paper. */
-.content img:not(.tg-emoji):not(.sticker):not(.link_preview_image):not(.modal-img) {
+.content img:not(.tg-emoji, .sticker, .link_preview_image, .modal-img, .image-preview-wrap img) {
   width: 100%;
   margin-inline: auto;
-  border-radius: var(--radius-media);
-  border: 1px solid var(--border-color);
+  border-radius: var(--radius-image);
 }
 
 .content .image-list-container {
-  --media-border-radius: var(--radius-media);
+  --media-border-radius: var(--radius-image);
   width: 100%;
   margin-inline: auto;
 }
 
 .content .image-list-container .image-preview-wrap {
   overflow: hidden;
-  border: 1px solid var(--border-color);
 }
 
-.content .image-list-container img {
+.content :is(.link_preview_image, .modal-img) {
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-image);
 }
 
 .link-preview-video-wrap {
