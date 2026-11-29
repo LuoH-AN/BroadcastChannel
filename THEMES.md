@@ -61,7 +61,7 @@ HEADER_INJECT='<link rel="stylesheet" href="/themes/zae.css">'
 
 ## LuoH custom theme
 
-The fork's `/themes/luoh.css` override loads its fonts automatically. Body text, navigation, dates, pagination, and Twikoo comments use Xiaomi's MiSans. Headings pair Cormorant Garamond for Latin text with LXGW WenKai for Chinese; quotations use WenKai, and code uses IBM Plex Mono.
+The fork's `/themes/luoh.css` override loads its fonts automatically. Body text, navigation, dates, pagination, and Twikoo comments use Xiaomi's MiSans. Headings pair Newsreader for Latin text with LXGW WenKai for Chinese; the channel description and quotations use WenKai, and code uses IBM Plex Mono.
 
 MiSans uses Xiaomi's official font service with weights 400, 500, 600, and 700 and `font-display: swap`. Chinese font subsets load according to the characters on the page. The font stacks include local fallbacks. The credits and font licenses are recorded in [NOTICE.md](./NOTICE.md).
 

@@ -1,5 +1,5 @@
 @import url('https://font.sec.miui.com/font/css?family=MiSans:400,500,600,700:Chinese_Simplify,Latin&display=swap');
-@import url('https://fonts.googleapis.cn/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.cn/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css');
 @import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css');
 
@@ -10,32 +10,39 @@
    MiSans font license and companion font credits: see NOTICE.md. */
 
 :root {
-  --font-main: 'Cormorant Garamond', 'LXGW WenKai', 'MiSans', serif;
+  /* Comfortable CJK reading measure (~38–42 characters per line at 16px). */
+  --width: 680px;
+  --font-main: 'Newsreader', 'LXGW WenKai', 'MiSans', serif;
   --font-secondary: 'MiSans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-quote: 'LXGW WenKai', 'MiSans', serif;
   --font-code: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'MiSans', monospace;
   --background-color: #f4f1ec;
-  --heading-color: #000;
+  /* Warm deep ink instead of harsh pure #000 on cream paper. */
+  --heading-color: #1c1917;
   --text-color: #4a463f;
   --link-color: #e8590c;
   /* Rust-orange visited: Bear's cold default #8b6fcb broke the warm
      paper palette. Dimmer than the link but same family, so read links
      recede without jumping hue. */
   --visited-color: #a3571d;
-  --code-background-color: #f9f9f9;
+  /* Warm tinted paper recess instead of cold stark #f9f9f9. */
+  --code-background-color: #ebe6dd;
+  --code-color: #2b2622;
+  --blockquote-color: #5c564d;
 
   --accent-color: var(--link-color);
-  --border-color: rgba(0, 0, 0, 0.08);
-  --muted-color: #999;
-  --surface-color: #fff;
+  --border-color: rgba(28, 25, 23, 0.09);
+  /* Warm umber muted tone: clearer contrast on #f4f1ec than neutral #999. */
+  --muted-color: #7a7369;
+  --surface-color: #faf8f4;
 
   --box-margin: 12px;
   --icon-hover-filter: invert(51%) sepia(0%) saturate(0%) hue-rotate(23deg) brightness(90%) contrast(90%);
   --icon-secondary-filter: invert(97%) sepia(0%) saturate(0%) hue-rotate(129deg) brightness(86%) contrast(88%);
 
-  --radius-panel: 12px;
-  --radius-chip: 16px;
-  --radius-media: 16px;
+  --radius-panel: 8px;
+  --radius-chip: 12px;
+  --radius-media: 12px;
   --shadow-soft: none;
 
   /* Dark palette. Applied when html[data-luoh-theme] is 'dark', or when it is
@@ -68,8 +75,7 @@
    ties; these media/attribute selectors only swap the palette variables. */
 
 @media (prefers-color-scheme: dark) {
-  :root,
-  :root[data-luoh-theme='auto'] {
+  :root:not([data-luoh-theme='light']) {
     --background-color: var(--background-color-dark);
     --heading-color: var(--heading-color-dark);
     --text-color: var(--text-color-dark);
@@ -171,8 +177,7 @@ html[data-luoh-theme='dark'] {
 }
 
 @media (prefers-color-scheme: dark) {
-  .social-links .luoh-theme-toggle:hover,
-  :root[data-luoh-theme='auto'] .social-links .luoh-theme-toggle:hover {
+  :root:not([data-luoh-theme='light']) .social-links .luoh-theme-toggle:hover {
     background: rgba(236, 231, 222, 0.08);
   }
 }
@@ -215,7 +220,8 @@ html[data-luoh-theme='dark'] {
 
 /* ===== Typography: MiSans for reading and UI, accents for display/code ===== */
 
-/* Headings: Cormorant Garamond (Latin) + LXGW WenKai (CJK) */
+/* Headings: Newsreader (Latin) + LXGW WenKai (CJK).
+   Balanced weight and subtle tracking keep Latin and CJK strokes cohesive. */
 .site-header > .title,
 .site-header > .title > h1,
 .content h1,
@@ -225,6 +231,11 @@ html[data-luoh-theme='dark'] {
 .content h5,
 .content h6 {
   font-family: var(--font-main);
+  letter-spacing: 0.01em;
+}
+
+.site-header > .title > h1 {
+  font-weight: 600;
 }
 
 /* UI / navigation shares the MiSans reading face. */
@@ -236,7 +247,8 @@ html[data-luoh-theme='dark'] {
   font-family: var(--font-secondary);
 }
 
-/* MiSans metadata; tabular-nums keeps dates from jittering. */
+/* MiSans metadata; tabular-nums keeps dates from jittering and light
+   tracking gives chrome a calmer editorial cadence. */
 .post-meta,
 .post-meta p,
 .post-meta a,
@@ -249,6 +261,7 @@ html[data-luoh-theme='dark'] {
 time {
   font-family: var(--font-secondary);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }
 
 /* ===== Comments: MiSans throughout the reading and input flow ===== */
@@ -290,18 +303,59 @@ time {
   font-family: var(--font-secondary);
 }
 
-/* Quoted prose gets a restrained handwritten accent. */
+/* Quoted prose gets LXGW WenKai without synthetic italics (oblique shear
+   distorts CJK strokes) and a softer warm-accent rule. */
 .content blockquote,
 .tk-comments .tk-content blockquote {
   font-family: var(--font-quote);
+  font-style: normal;
+  border-left: 2px solid color-mix(in srgb, var(--accent-color) 42%, var(--border-color));
+  padding-left: 1rem;
+  color: var(--blockquote-color);
 }
 
-/* Code: IBM Plex Mono, with system monospace and MiSans fallbacks. */
+/* Code: IBM Plex Mono, with system monospace and MiSans fallbacks.
+   Align code block and inline code radii with the theme's softer corners. */
 .content code,
 .content pre,
 code,
 pre {
   font-family: var(--font-code);
+}
+
+.content :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+}
+
+.highlight,
+.code,
+.content > pre {
+  border-radius: var(--radius-panel);
+}
+
+/* Text link previews and Telegram expandable blocks: give copy room to
+   breathe and replace the hard left accent bar against rounded corners
+   with a subtle full hairline frame. */
+.content .tgme_widget_message_link_preview:has(.link_preview_site_name) {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-left: 1px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  background: var(--surface-color);
+}
+
+.content .tg-expandable {
+  padding: 0.75rem 2.25rem 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-left: 1px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  background: var(--surface-color);
+}
+
+/* Align Twikoo identity chips with the softer corner scale. */
+.tk-comments .tk-tag {
+  border-radius: 6px;
 }
 
 /* ===== Reading rhythm: roomier line-height for CJK body copy =====
@@ -350,36 +404,35 @@ pre {
 
 .channel-avatar {
   corner-shape: superellipse(1.2);
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(28, 25, 23, 0.12);
 }
 
-/* Intro = standfirst layer: one rank below the site title, one above body
-   text. Larger size, heading color and weight, wider line-height — reads
-   as an introduction, not as the first paragraph of the feed. The hairline
-   above separates it from the header row; the nav band below closes it. */
+/* Intro = quiet subtitle beneath the channel identity. Keeping it in the
+   body size range with WenKai prose voice preserves a clear hierarchy
+   under h1 (especially on mobile where h1 shrinks to 1.2em) and lets
+   identity + bio breathe together without an extra divider line. */
 .channel-description {
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-color);
-  font-size: 1.2em;
-  font-weight: 600;
-  line-height: 1.55;
-  color: var(--heading-color);
+  padding-top: 0.15rem;
+  font-family: var(--font-quote);
+  font-size: 0.98em;
+  font-weight: 400;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--text-color) 88%, var(--muted-color));
   letter-spacing: 0.01em;
   word-break: break-word;
 }
 
 .channel-description p {
-  margin-block: 0.25em;
+  margin-block: 0.2em;
 }
 
-/* ===== Navigation: hairline-separated band (no card) ===== */
+/* ===== Navigation: single bottom hairline separating header from feed ===== */
 
-/* Three hairlines divide the top into distinct bands — header row /
-   intro / nav. Spacing between grid rows is handled by .site-header gap;
-   padding-block keeps the text clear of the lines. */
+/* Identity + description sit together above; a single bottom rule closes
+   the header band cleanly instead of slicing the top into three boxes. */
 .site-navigation {
-  padding-block: 0.75rem;
-  border-top: 1px solid var(--border-color);
+  padding-block: 0.65rem 0.85rem;
+  border-top: 0;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -499,6 +552,7 @@ pre {
   border: 1px solid var(--border-color);
   font-size: 0.8em;
   font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--muted-color);
   font-family: var(--font-secondary);
 }
@@ -549,28 +603,35 @@ body.feed .posts-feed > li:last-child .post-entry::after {
   content: none;
 }
 
-/* Timestamps take a lower-purity orange: the link accent mixed toward the
-   body ink. Still the weakest layer of the hierarchy (site name > intro >
-   body > time) via mono type and size, but now with a whisper of the
-   accent color so dates read as a deliberate rhythm, not grey noise.
-   Visited timestamps fade to the rust visited-color — dimmer and less
-   pure than fresh, marking read posts without shouting. */
+/* Timestamps take a subtle warm tint — mostly body/muted ink with a light
+   touch of accent so they anchor each post without competing with actual
+   content links. Hover reveals the full link accent; visited posts recede
+   quietly into muted ink. */
 .post-meta,
 .tg-message-meta {
-  color: color-mix(in srgb, var(--link-color) 78%, var(--text-color));
+  color: color-mix(in srgb, var(--link-color) 28%, var(--muted-color));
 }
 
 .post-meta a,
 .tg-message-meta a {
-  color: color-mix(in srgb, var(--link-color) 78%, var(--text-color));
+  color: color-mix(in srgb, var(--link-color) 28%, var(--muted-color));
+  transition: color 0.15s ease;
+}
+
+.post-meta a:hover,
+.tg-message-meta a:hover {
+  color: var(--link-color);
+  text-decoration: none;
 }
 
 .post-meta a:visited,
 .tg-message-meta a:visited {
-  /* Deep umber, far from the fresh orange mix — the ~15% difference of
-     plain --visited-color was invisible at timestamp size. Mixing toward
-     body ink by 45% keeps it warm but clearly darker and duller. */
-  color: color-mix(in srgb, var(--visited-color) 55%, var(--text-color));
+  color: color-mix(in srgb, var(--visited-color) 24%, var(--muted-color));
+}
+
+.post-meta a:visited:hover,
+.tg-message-meta a:visited:hover {
+  color: var(--link-color);
 }
 
 /* Side margins: a whisper of tone on the bare paper flanking the column,
@@ -584,22 +645,35 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(to right, rgba(0, 0, 0, 0.035), transparent 12%),
-    linear-gradient(to left, rgba(0, 0, 0, 0.035), transparent 12%);
+    linear-gradient(to right, rgba(28, 25, 23, 0.035), transparent 12%),
+    linear-gradient(to left, rgba(28, 25, 23, 0.035), transparent 12%);
 }
 
-/* ===== Media: full-width, centered (drop legacy -12px offset) ===== */
+/* ===== Media: full-width, centered, unified radius and hairline frame ===== */
 
-/* The v0.1.8 --box-margin (12px) width offset is gone in v0.3.0's layout;
-   images and the video card now fill the content column and center. */
+/* Single images, masonry grids, and embedded videos share --radius-media
+   and a subtle hairline so light screenshots stay crisp against paper. */
 .content img:not(.tg-emoji):not(.sticker):not(.link_preview_image):not(.modal-img) {
   width: 100%;
   margin-inline: auto;
+  border-radius: var(--radius-media);
+  border: 1px solid var(--border-color);
 }
 
 .content .image-list-container {
+  --media-border-radius: var(--radius-media);
   width: 100%;
   margin-inline: auto;
+}
+
+.content .image-list-container .image-preview-wrap {
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+.content .image-list-container img {
+  border: 0;
+  border-radius: 0;
 }
 
 .link-preview-video-wrap {
@@ -607,6 +681,7 @@ body::before {
   margin-inline: auto;
   width: 100%;
   aspect-ratio: 16 / 9;
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-media);
   overflow: hidden;
   background: #000;
@@ -619,6 +694,41 @@ body::before {
   display: block;
 }
 
+/* ===== Back-to-top button: match header icon chrome ===== */
+
+#back-to-top {
+  background: var(--surface-color);
+  border-color: var(--border-color);
+  color: var(--text-color);
+  opacity: 0.92;
+  transition:
+    transform 180ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+#back-to-top:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+/* Replace the filter-tinted <img> chevron with a crisp CSS stroke chevron
+   matching the header search and theme-toggle glyphs. */
+#back-to-top img {
+  display: none;
+}
+
+#back-to-top::before {
+  content: '';
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.2rem;
+  border-top: 1.8px solid currentColor;
+  border-left: 1.8px solid currentColor;
+  transform: rotate(45deg);
+}
+
 /* ===== Dark counterparts for hardcoded light values ===== */
 
 /* These must sit at the end of the file: the light rules they override
@@ -627,22 +737,26 @@ body::before {
    prefers-color-scheme (auto / no attribute) and forced dark. */
 
 @media (prefers-color-scheme: dark) {
-  .channel-avatar {
+  :root:not([data-luoh-theme='light']) .channel-avatar,
+  :root:not([data-luoh-theme='light']) .tk-comments .tk-avatar {
     border-color: rgba(236, 231, 222, 0.16);
   }
 
-  .social-links .search-button:hover {
+  :root:not([data-luoh-theme='light']) .social-links .search-button:hover {
     background: rgba(236, 231, 222, 0.08);
   }
 
-  body::before {
+  /* Darken the outer viewport edges rather than lightening them, so the
+     vignette keeps guiding focus inward on the deep ink ground. */
+  :root:not([data-luoh-theme='light']) body::before {
     background:
-      linear-gradient(to right, rgba(236, 231, 222, 0.04), transparent 12%),
-      linear-gradient(to left, rgba(236, 231, 222, 0.04), transparent 12%);
+      linear-gradient(to right, rgba(0, 0, 0, 0.32), transparent 14%),
+      linear-gradient(to left, rgba(0, 0, 0, 0.32), transparent 14%);
   }
 }
 
-:root[data-luoh-theme='dark'] .channel-avatar {
+:root[data-luoh-theme='dark'] .channel-avatar,
+:root[data-luoh-theme='dark'] .tk-comments .tk-avatar {
   border-color: rgba(236, 231, 222, 0.16);
 }
 
@@ -652,6 +766,6 @@ body::before {
 
 :root[data-luoh-theme='dark'] body::before {
   background:
-    linear-gradient(to right, rgba(236, 231, 222, 0.04), transparent 12%),
-    linear-gradient(to left, rgba(236, 231, 222, 0.04), transparent 12%);
+    linear-gradient(to right, rgba(0, 0, 0, 0.32), transparent 14%),
+    linear-gradient(to left, rgba(0, 0, 0, 0.32), transparent 14%);
 }

@@ -85,10 +85,10 @@ The companion fonts are also loaded remotely at runtime and are not bundled:
 
 | Font | Use | Author or copyright holder | License |
 | --- | --- | --- | --- |
-| [Cormorant Garamond](https://github.com/CatharsisFonts/Cormorant) | Latin headings | Christian Thalmann / Cormorant Project Authors, copyright 2015 | [SIL OFL 1.1](https://github.com/google/fonts/blob/main/ofl/cormorantgaramond/OFL.txt) |
-| [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) | Chinese headings and quotations | LXGW; Klee Project Authors | [SIL OFL 1.1](https://github.com/lxgw/LxgwWenKai/blob/main/OFL.txt) |
+| [Newsreader](https://github.com/ProductionType/Newsreader) | Latin headings | Production Type / Newsreader Project Authors | [SIL OFL 1.1](https://github.com/ProductionType/Newsreader/blob/master/OFL.txt) |
+| [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) | Chinese headings, channel description, and quotations | LXGW; Klee Project Authors | [SIL OFL 1.1](https://github.com/lxgw/LxgwWenKai/blob/main/OFL.txt) |
 | [IBM Plex Mono](https://github.com/IBM/plex) | Code | IBM Corp., copyright 2017 | [SIL OFL 1.1](https://github.com/IBM/plex/blob/master/LICENSE.txt) |
 
-LXGW WenKai webfont delivery uses the versioned [`lxgw-wenkai-webfont`](https://github.com/chawyehsu/lxgw-wenkai-webfont) package by D.H. (Chawye Hsu). Its packaging code is [MIT-licensed](https://github.com/chawyehsu/lxgw-wenkai-webfont/blob/main/LICENSE); the fonts retain their SIL OFL license. Cormorant Garamond and IBM Plex Mono are delivered through Google Fonts.
+LXGW WenKai webfont delivery uses the versioned [`lxgw-wenkai-webfont`](https://github.com/chawyehsu/lxgw-wenkai-webfont) package by D.H. (Chawye Hsu). Its packaging code is [MIT-licensed](https://github.com/chawyehsu/lxgw-wenkai-webfont/blob/main/LICENSE); the fonts retain their SIL OFL license. Newsreader and IBM Plex Mono are delivered through Google Fonts.
 
 These are attribution and compatibility notices only. They do not imply endorsement by or official affiliation with Bear Blog, Planetable, hugo-theme-terminal, Aria Template, Y Combinator or Hacker News, Telegram Messenger Inc., Zed Industries, Inc., or the font creators, and they do not change the licensing of BroadcastChannel under the root `LICENSE`.
