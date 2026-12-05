@@ -41,13 +41,17 @@
   gap: 10px;
 }
 
+.post-comments .comments .tk-comments .tk-meta-input .tk-input,
 .post-comments .comments .tk-comments .tk-meta-input .el-input {
   margin-bottom: 0;
+  margin-left: 0;
+  margin-top: 0;
   width: 100%;
 }
 
 /* Label sits INLINE left of the value on one ruled row; the hairline
    spans label + value and both turn accent-orange while focused. */
+.post-comments .comments .tk-comments .tk-meta-input .tk-input--group,
 .post-comments .comments .tk-comments .tk-meta-input .el-input-group {
   display: flex;
   flex-direction: row;
@@ -58,22 +62,24 @@
   transition: border-color 0.15s ease-in-out;
 }
 
+.post-comments .comments .tk-comments .tk-meta-input .tk-input--group:focus-within,
 .post-comments .comments .tk-comments .tk-meta-input .el-input-group:focus-within {
   border-bottom-color: var(--accent-color);
 }
 
-/* Kill Element's table-cell chrome (display: table-cell / width: 1px /
-   padded cell) before applying the paper label look. */
+/* Kill table-cell / box chrome before applying the paper label look. */
+.post-comments .comments .tk-comments .tk-meta-input .tk-input-group__prepend,
 .post-comments .comments .tk-comments .tk-meta-input .el-input-group__prepend {
   display: block;
   width: auto;
+  height: auto;
   background: none;
   border: none;
   border-radius: 0;
   color: var(--muted-color);
   padding: 0;
   margin: 0 10px 0 0;
-  font-family: 'Inter', 'Noto Sans SC', sans-serif;
+  font-family: inherit;
   font-size: 15px;
   font-weight: 500;
   line-height: 1.4;
@@ -82,10 +88,12 @@
   transition: color 0.15s ease-in-out;
 }
 
+.post-comments .comments .tk-comments .tk-meta-input .tk-input:focus-within .tk-input-group__prepend,
 .post-comments .comments .tk-comments .tk-meta-input .el-input:focus-within .el-input-group__prepend {
   color: var(--accent-color);
 }
 
+.post-comments .comments .tk-comments .tk-meta-input .tk-input__inner,
 .post-comments .comments .tk-comments .tk-meta-input .el-input__inner {
   font-family: inherit;
   background: none;
@@ -98,11 +106,13 @@
   min-width: 0;
 }
 
+.post-comments .comments .tk-comments .tk-meta-input .tk-input__inner:focus,
 .post-comments .comments .tk-comments .tk-meta-input .el-input__inner:focus {
   box-shadow: none;
 }
 
 /* ---- Comment textarea: underlined, no box ---- */
+.post-comments .comments .tk-comments .tk-textarea .tk-input__inner,
 .post-comments .comments .tk-comments .tk-input .el-textarea__inner {
   font-family: inherit;
   background: none;
@@ -115,22 +125,24 @@
   resize: vertical;
 }
 
+.post-comments .comments .tk-comments .tk-textarea .tk-input__inner:focus,
 .post-comments .comments .tk-comments .tk-input .el-textarea__inner:focus {
   border-bottom-color: var(--accent-color);
   box-shadow: none;
 }
 
-/* Element's placeholder grey is hardcoded; point it at the theme muted tone.
-   The meta-field placeholders ("Required" / "Optional") are dropped entirely:
-   the prepend label already names the field, so a bare ruled line reads as
-   paper. Keep the textarea's helper placeholder visible but muted. */
+/* Placeholder grey -> theme muted tone; drop meta-field placeholders. */
+.post-comments .comments .tk-comments .tk-input__inner::-webkit-input-placeholder,
 .post-comments .comments .tk-comments .el-textarea__inner::-webkit-input-placeholder,
 .post-comments .comments .tk-comments .el-input__inner::-webkit-input-placeholder,
+.post-comments .comments .tk-comments .tk-input__inner::placeholder,
 .post-comments .comments .tk-comments .el-textarea__inner::placeholder,
 .post-comments .comments .tk-comments .el-input__inner::placeholder {
   color: var(--muted-color);
 }
+.post-comments .comments .tk-comments .tk-meta-input .tk-input__inner::-webkit-input-placeholder,
 .post-comments .comments .tk-comments .tk-meta-input .el-input__inner::-webkit-input-placeholder,
+.post-comments .comments .tk-comments .tk-meta-input .tk-input__inner::placeholder,
 .post-comments .comments .tk-comments .tk-meta-input .el-input__inner::placeholder {
   color: transparent;
 }
@@ -139,16 +151,19 @@
   color: var(--muted-color);
 }
 
-/* Hidden widget signals: kill Element's char counter and the textarea
-   resize handle — both read as component chrome, not paper. */
+/* Hidden widget signals: kill char counter and textarea resize handle. */
+.post-comments .comments .tk-comments .tk-input__count,
+.post-comments .comments .tk-comments .tk-textarea .tk-input__inner,
 .post-comments .comments .tk-comments .el-input__count,
 .post-comments .comments .tk-comments .el-textarea__inner {
   -webkit-appearance: none;
   appearance: none;
 }
+.post-comments .comments .tk-comments .tk-input__count,
 .post-comments .comments .tk-comments .el-input__count {
   display: none;
 }
+.post-comments .comments .tk-comments .tk-textarea .tk-input__inner::-webkit-resizer,
 .post-comments .comments .tk-comments .el-textarea__inner::-webkit-resizer {
   display: none;
   background: none;
@@ -171,18 +186,15 @@
 /* Unwanted form chrome: hide the Markdown toggle and the Preview button —
    submission is the only action the paper form needs. */
 .post-comments .comments .tk-comments .tk-submit-action-icon.__markdown,
+.post-comments .comments .tk-comments .tk-button.tk-preview,
 .post-comments .comments .tk-comments .el-button.tk-preview {
   display: none;
 }
 
-/* ---- Buttons: flat paper text, no fills, no pill chrome ----
-   Dom stucture is section.post-comments > div.comments > div.twikoo > .tk-comments,
-   so anchor on .post-comments .comments (the stable ancestor chain) to
-   outrank Twikoo's runtime `.twikoo …` rules of equal specificity.
-   Styled as bare text actions: muted for Preview, accent for Send, with a
-   hairline underline on hover — the site link language, not buttons. */
+/* ---- Buttons: flat paper text, no fills, no pill chrome ---- */
+.post-comments .comments .tk-comments .tk-button,
 .post-comments .comments .tk-comments .el-button {
-  font-family: 'Inter', 'Noto Sans SC', sans-serif;
+  font-family: inherit;
   border: none;
   background: none;
   border-radius: 0;
@@ -192,12 +204,15 @@
   transition: color 0.15s ease-in-out;
 }
 
+.post-comments .comments .tk-comments .tk-button:not(.tk-button--primary),
 .post-comments .comments .tk-comments .el-button--default {
   background: none;
   border: none;
   color: var(--muted-color);
 }
 
+.post-comments .comments .tk-comments .tk-button:not(.tk-button--primary):hover,
+.post-comments .comments .tk-comments .tk-button:not(.tk-button--primary):focus,
 .post-comments .comments .tk-comments .el-button--default:hover,
 .post-comments .comments .tk-comments .el-button--default:focus {
   color: var(--accent-color);
@@ -207,12 +222,15 @@
   text-underline-offset: 3px;
 }
 
+.post-comments .comments .tk-comments .tk-button--primary,
 .post-comments .comments .tk-comments .el-button--primary {
   background: none;
   border: none;
   color: var(--accent-color);
 }
 
+.post-comments .comments .tk-comments .tk-button--primary:hover,
+.post-comments .comments .tk-comments .tk-button--primary:focus,
 .post-comments .comments .tk-comments .el-button--primary:hover,
 .post-comments .comments .tk-comments .el-button--primary:focus {
   background: none;
@@ -222,6 +240,9 @@
   text-underline-offset: 3px;
 }
 
+.post-comments .comments .tk-comments .tk-button--primary.is-plain,
+.post-comments .comments .tk-comments .tk-button--primary.is-plain:hover,
+.post-comments .comments .tk-comments .tk-button--primary.is-plain:focus,
 .post-comments .comments .tk-comments .el-button--primary.is-plain,
 .post-comments .comments .tk-comments .el-button--primary.is-plain:hover,
 .post-comments .comments .tk-comments .el-button--primary.is-plain:focus {
@@ -230,7 +251,10 @@
   color: var(--accent-color);
 }
 
-/* Disabled (empty form): muted text, no Element blue. */
+/* Disabled (empty form): muted text, no Twikoo blue. */
+.post-comments .comments .tk-comments .tk-button--primary.is-disabled,
+.post-comments .comments .tk-comments .tk-button--primary.is-disabled:hover,
+.post-comments .comments .tk-comments .tk-button--primary.is-disabled:focus,
 .post-comments .comments .tk-comments .el-button--primary.is-disabled,
 .post-comments .comments .tk-comments .el-button--primary.is-disabled:hover,
 .post-comments .comments .tk-comments .el-button--primary.is-disabled:focus {
@@ -366,13 +390,19 @@
   color: var(--link-color);
 }
 
-.tk-comments .tk-action {
+.post-comments .comments .tk-comments .tk-action,
+.post-comments .comments .tk-comments .tk-action-link,
+.post-comments .comments .tk-comments .tk-action-icon {
   color: var(--muted-color);
   font-size: 12px;
   transition: color 0.15s ease-in-out;
 }
 
-.tk-comments .tk-action:hover {
+.post-comments .comments .tk-comments .tk-action:hover,
+.post-comments .comments .tk-comments .tk-action-link:hover,
+.post-comments .comments .tk-comments .tk-action-link:hover .tk-action-icon,
+.post-comments .comments .tk-comments .tk-action-link.tk-liked,
+.post-comments .comments .tk-comments .tk-action-link.tk-liked .tk-action-icon {
   color: var(--accent-color);
 }
 
@@ -399,6 +429,8 @@
   text-decoration: none;
 }
 
+.tk-comments .tk-admin .tk-button,
+.tk-comments .tk-admin .tk-input__inner,
 .tk-comments .tk-admin .el-button,
 .tk-comments .tk-admin .el-input__inner {
   font-family: inherit;
