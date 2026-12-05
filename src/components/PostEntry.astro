@@ -66,6 +66,30 @@ const commentsFrameScript = `<script>
         <time datetime={post.datetime} title={timeago}>{timeago}</time>
       </a>
     </p>
+    {
+      !isDetail && commentsEnabled && (
+        <a
+          href={`${permalink}#comments`}
+          class="post-detail-link"
+          title="评论 / 详情"
+          aria-label="评论 / 详情"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </a>
+      )
+    }
   </div>
   {hasContent && <div class="post-content content" set:html={contentHtml} />}
   <p class="tg-message-meta">
@@ -112,19 +136,6 @@ const commentsFrameScript = `<script>
           </a>
         ))}
       </p>
-    )
-  }
-
-  {
-    !isDetail && commentsEnabled && (
-      <div class="post-footer-bar">
-        <a href={`${permalink}#comments`} class="post-detail-link">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-          <span>评论 / 详情</span>
-        </a>
-      </div>
     )
   }
 

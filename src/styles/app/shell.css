@@ -74,55 +74,27 @@
     justify-self: end;
   }
 
-  .social-links a,
-  .theme-toggle {
+  .social-links a {
     display: inline-flex;
     width: 2rem;
     height: 2rem;
     align-items: center;
     justify-content: center;
-    padding: 0;
-    border: 0;
     border-radius: var(--radius-panel);
-    background: transparent;
     color: var(--text-color);
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  .social-links a:hover,
-  .theme-toggle:hover {
+  .social-links a:hover {
     background: var(--code-background-color);
     color: var(--heading-color);
     text-decoration: none;
   }
 
-  .social-links svg,
-  .theme-toggle svg {
+  .social-links svg {
     width: 1em;
     height: 1em;
-  }
-
-  .theme-toggle .theme-icon-sun {
-    display: none;
-  }
-
-  :root[data-theme='dark'] .theme-toggle .theme-icon-sun {
-    display: block;
-  }
-
-  :root[data-theme='dark'] .theme-toggle .theme-icon-moon {
-    display: none;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .theme-toggle .theme-icon-sun {
-      display: block;
-    }
-
-    :root:not([data-theme='light']) .theme-toggle .theme-icon-moon {
-      display: none;
-    }
   }
 
   .channel-description {

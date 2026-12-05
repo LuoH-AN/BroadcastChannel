@@ -11,10 +11,32 @@
 (function () {
   const STORE_KEY = 'luoh-theme'
   const ROOT_ATTR = 'data-luoh-theme'
+  const DARK_MEDIA = window.matchMedia('(prefers-color-scheme: dark)')
+
+  function applyTheme(pref) {
+    document.documentElement.setAttribute(ROOT_ATTR, pref)
+    if (pref === 'light' || pref === 'dark') {
+      document.documentElement.dataset.theme = pref
+    } else {
+      delete document.documentElement.dataset.theme
+    }
+    const isDark = pref === 'dark' || (pref === 'auto' && DARK_MEDIA.matches)
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) {
+      meta.setAttribute('content', isDark ? '#141619' : '#ffffff')
+    }
+  }
 
   const saved = localStorage.getItem(STORE_KEY)
   const pref = saved === 'light' || saved === 'dark' ? saved : 'auto'
-  document.documentElement.setAttribute(ROOT_ATTR, pref)
+  applyTheme(pref)
+
+  DARK_MEDIA.addEventListener('change', () => {
+    const cur = document.documentElement.getAttribute(ROOT_ATTR) || 'auto'
+    if (cur === 'auto') {
+      applyTheme('auto')
+    }
+  })
 
   function makeButton() {
     const btn = document.createElement('button')
@@ -61,7 +83,7 @@
     const cycle = { auto: 'light', light: 'dark', dark: 'auto' }
     const cur = document.documentElement.getAttribute(ROOT_ATTR) || 'auto'
     const next = cycle[cur] || 'auto'
-    document.documentElement.setAttribute(ROOT_ATTR, next)
+    applyTheme(next)
     localStorage.setItem(STORE_KEY, next)
     btn.title = 'Theme: ' + next
     btn.setAttribute('aria-label', 'Theme: ' + next)

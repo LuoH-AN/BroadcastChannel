@@ -47,21 +47,6 @@ const skipLinkText = 'Skip to main content'
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
-    <script is:inline>
-      ;(function () {
-        try {
-          var saved = localStorage.getItem('theme')
-          var isDark = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)
-          if (saved === 'light' || saved === 'dark') {
-            document.documentElement.dataset.theme = saved
-          }
-          var meta = document.querySelector('meta[name="theme-color"]')
-          if (meta) {
-            meta.setAttribute('content', isDark ? '#141619' : '#ffffff')
-          }
-        } catch {}
-      })()
-    </script>
     <link rel="alternate" type="application/rss+xml" title={`${RSS_PREFIX}${channel?.title}`} href={RSS_URL} />
     <SEO
       titleTemplate={hasCustomTitle ? `%s | ${siteTitle}` : undefined}

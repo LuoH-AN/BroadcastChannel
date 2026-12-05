@@ -158,21 +158,16 @@
     text-decoration: none;
   }
 
-  .post-footer-bar {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-top: 0.85rem;
-  }
-
   .post-detail-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
+    justify-content: center;
+    margin-left: auto;
+    padding: 0.2rem;
+    border-radius: var(--radius-panel);
     color: var(--muted-color);
-    font-size: 0.82em;
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color 0.15s ease, background-color 0.15s ease;
   }
 
   .post-detail-link:visited {
@@ -180,8 +175,9 @@
   }
 
   .post-detail-link:hover {
+    background: var(--code-background-color);
     color: var(--link-color);
-    text-decoration: underline;
+    text-decoration: none;
   }
 
   .tag-icon {
