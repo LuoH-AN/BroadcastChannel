@@ -1,45 +1,141 @@
-/* Masonry image grid + PhotoSwipe lightbox (ported custom layout).
-   Replaces the upstream CSS-grid layout: images are laid out by the
-   masonry-layout script with an explicit sizer column and a loading
-   placeholder spinner per image. Variable mapping to the v0.3.0 theme:
-     --highlight-color → --accent-color
-     --cell-background-color → --surface-color
-     --media-border-radius → --radius-media (kept as a local variable) */
+/* Horizontal single-image carousel + PhotoSwipe lightbox.
+   Displays one image at a time in a horizontally swipeable scroll-snap track
+   with prev/next buttons, counter badge, and dot indicators for multi-image
+   posts. Clicking any image opens PhotoSwipe lightbox with full swipe/zoom. */
 
 @layer components {
   .content {
     .image-list-container {
-      --image-grid-gutter: 12px;
-      --image-grid-half-gutter: 6px;
       --media-border-radius: 16px;
 
+      position: relative;
       width: calc(100% - var(--box-margin));
+      border-radius: var(--media-border-radius);
+      overflow: hidden;
+    }
 
-      .image-grid-sizer,
-      .image-preview-wrap {
-        width: calc(50% - var(--image-grid-half-gutter));
-      }
+    .image-carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
 
-      .image-preview-wrap {
-        margin-bottom: var(--image-grid-gutter);
-      }
-
-      &.image-list-odd .image-preview-wrap:first-of-type {
-        width: 100%;
+      &::-webkit-scrollbar {
+        display: none;
       }
     }
 
     .image-preview-wrap {
-      display: block;
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       border-radius: var(--media-border-radius);
+      max-height: min(70vh, 560px);
 
       img {
         display: block;
         width: 100%;
-        height: 100%;
+        height: auto;
         max-width: none;
+        max-height: min(70vh, 560px);
         box-sizing: border-box;
-        object-fit: cover;
+        object-fit: contain;
+        border-radius: var(--media-border-radius);
+      }
+    }
+
+    .image-carousel-btn {
+      position: absolute;
+      top: 50%;
+      z-index: 3;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid rgb(255 255 255 / 0.18);
+      border-radius: 50%;
+      background: rgb(0 0 0 / 0.45);
+      color: #fff;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+
+      &:hover {
+        background: rgb(0 0 0 / 0.68);
+      }
+
+      &:active {
+        transform: translateY(-50%) scale(0.94);
+      }
+
+      &:disabled {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    .image-carousel-prev {
+      left: 10px;
+    }
+
+    .image-carousel-next {
+      right: 10px;
+    }
+
+    .image-carousel-counter {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgb(0 0 0 / 0.5);
+      color: #fff;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .image-carousel-dots {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      z-index: 3;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgb(0 0 0 / 0.34);
+      backdrop-filter: blur(4px);
+    }
+
+    .image-carousel-dot {
+      width: 6px;
+      height: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 0.5);
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+
+      &.is-active {
+        background: #fff;
+        transform: scale(1.25);
       }
     }
 
@@ -100,6 +196,10 @@ mark.search-highlight {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .content .image-carousel-track {
+    scroll-behavior: auto;
+  }
+
   .content .image-loading-placeholder::before {
     animation: none;
     border-top-color: var(--border-color);

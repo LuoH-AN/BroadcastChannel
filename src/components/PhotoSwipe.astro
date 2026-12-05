@@ -4,7 +4,6 @@ import 'photoswipe/style.css'
 
 <script>
   import imagesLoaded from 'imagesloaded'
-  import Masonry from 'masonry-layout'
   import PhotoSwipeLightbox from 'photoswipe/lightbox'
 
   const lightbox = new PhotoSwipeLightbox({
@@ -24,6 +23,17 @@ import 'photoswipe/style.css'
 
   lightbox.on('close', () => {
     document.body.style.overflow = ''
+    const pswp = lightbox.pswp
+    const galleryEl = pswp?.options?.gallery
+    if (pswp && galleryEl instanceof HTMLElement) {
+      const track = galleryEl.querySelector<HTMLElement>('.image-carousel-track')
+      if (track && track.clientWidth > 0) {
+        track.scrollTo({
+          left: pswp.currIndex * track.clientWidth,
+          behavior: 'instant',
+        })
+      }
+    }
   })
 
   lightbox.init()
@@ -56,24 +66,130 @@ import 'photoswipe/style.css'
     })
   }
 
-  function initMasonryGallery(grid: HTMLElement) {
-    const gutter = Number.parseFloat(getComputedStyle(grid).getPropertyValue('--image-grid-gutter')) || 12
-    const masonry = new Masonry(grid, {
-      itemSelector: '.image-preview-wrap',
-      columnWidth: '.image-grid-sizer',
-      gutter,
-      percentPosition: true,
-      horizontalOrder: true,
-      transitionDuration: 0,
+  function createChevronSvg(direction: 'prev' | 'next'): SVGSVGElement {
+    const ns = 'http://www.w3.org/2000/svg'
+    const svg = document.createElementNS(ns, 'svg')
+    svg.setAttribute('viewBox', '0 0 24 24')
+    svg.setAttribute('width', '20')
+    svg.setAttribute('height', '20')
+    svg.setAttribute('fill', 'none')
+    svg.setAttribute('stroke', 'currentColor')
+    svg.setAttribute('stroke-width', '2.25')
+    svg.setAttribute('stroke-linecap', 'round')
+    svg.setAttribute('stroke-linejoin', 'round')
+    svg.setAttribute('aria-hidden', 'true')
+
+    const path = document.createElementNS(ns, 'path')
+    path.setAttribute('d', direction === 'prev' ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6')
+    svg.appendChild(path)
+    return svg
+  }
+
+  function initImageCarousel(container: HTMLElement) {
+    if (container.dataset.carouselInit === '1') {
+      return
+    }
+
+    const track = container.querySelector<HTMLElement>('.image-carousel-track')
+    const slides = track ? Array.from(track.querySelectorAll<HTMLElement>('.image-preview-wrap')) : []
+    if (!track || slides.length <= 1) {
+      return
+    }
+
+    container.dataset.carouselInit = '1'
+    let currentIndex = 0
+    let rafId = 0
+
+    const prevBtn = document.createElement('button')
+    prevBtn.type = 'button'
+    prevBtn.className = 'image-carousel-btn image-carousel-prev'
+    prevBtn.setAttribute('aria-label', 'Previous image')
+    prevBtn.appendChild(createChevronSvg('prev'))
+
+    const nextBtn = document.createElement('button')
+    nextBtn.type = 'button'
+    nextBtn.className = 'image-carousel-btn image-carousel-next'
+    nextBtn.setAttribute('aria-label', 'Next image')
+    nextBtn.appendChild(createChevronSvg('next'))
+
+    const counter = document.createElement('div')
+    counter.className = 'image-carousel-counter'
+    counter.setAttribute('aria-live', 'polite')
+
+    const dotsWrap = document.createElement('div')
+    dotsWrap.className = 'image-carousel-dots'
+    const dots: HTMLButtonElement[] = slides.map((_, idx) => {
+      const dot = document.createElement('button')
+      dot.type = 'button'
+      dot.className = 'image-carousel-dot'
+      dot.setAttribute('aria-label', `Go to image ${idx + 1}`)
+      dot.addEventListener('click', (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        goTo(idx)
+      })
+      dotsWrap.appendChild(dot)
+      return dot
     })
-    const tracker = imagesLoaded(grid)
-    tracker.on('progress', () => masonry.layout?.())
-    tracker.on('always', () => masonry.layout?.())
+
+    function updateUI(index: number) {
+      currentIndex = Math.max(0, Math.min(slides.length - 1, index))
+      prevBtn.disabled = currentIndex === 0
+      nextBtn.disabled = currentIndex === slides.length - 1
+      counter.textContent = `${currentIndex + 1} / ${slides.length}`
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('is-active', idx === currentIndex)
+        dot.setAttribute('aria-current', idx === currentIndex ? 'true' : 'false')
+      })
+    }
+
+    function goTo(index: number, smooth = true) {
+      const target = Math.max(0, Math.min(slides.length - 1, index))
+      const width = track!.clientWidth
+      if (width > 0) {
+        track!.scrollTo({
+          left: target * width,
+          behavior: smooth ? 'smooth' : 'instant',
+        })
+      }
+      updateUI(target)
+    }
+
+    prevBtn.addEventListener('click', (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      goTo(currentIndex - 1)
+    })
+
+    nextBtn.addEventListener('click', (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      goTo(currentIndex + 1)
+    })
+
+    track.addEventListener('scroll', () => {
+      if (rafId) {
+        return
+      }
+      rafId = requestAnimationFrame(() => {
+        rafId = 0
+        const width = track.clientWidth
+        if (width > 0) {
+          const idx = Math.round(track.scrollLeft / width)
+          if (idx !== currentIndex) {
+            updateUI(idx)
+          }
+        }
+      })
+    }, { passive: true })
+
+    container.append(prevBtn, nextBtn, counter, dotsWrap)
+    updateUI(0)
   }
 
   function initImages() {
     document.querySelectorAll<HTMLImageElement>('.image-loading-placeholder img').forEach(observeImage)
-    document.querySelectorAll<HTMLElement>('.image-list-container').forEach(initMasonryGallery)
+    document.querySelectorAll<HTMLElement>('.image-list-container').forEach(initImageCarousel)
   }
 
   if (document.readyState === 'loading') {

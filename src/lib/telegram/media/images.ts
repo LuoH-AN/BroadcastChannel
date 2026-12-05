@@ -37,6 +37,6 @@ export function getImages($: CheerioAPI, message: MessageSelection, options: Mes
     return ''
   }
 
-  const layoutClass = fragments.length % 2 === 0 ? 'image-list-even' : 'image-list-odd'
-  return `<div class="image-list-container ${layoutClass}"><div class="image-grid-sizer"></div>${fragments.join('')}</div>`
+  const layoutClass = fragments.length > 1 ? 'image-list-carousel' : 'image-list-single'
+  return `<div class="image-list-container ${layoutClass}"><div class="image-carousel-track">${fragments.join('')}</div></div>`
 }
