@@ -23,7 +23,7 @@
     color: var(--text-color);
     font-family: var(--font-secondary);
     font-size: var(--font-scale);
-    line-height: 1.5;
+    line-height: 1.7;
     text-align: left;
     overflow-wrap: break-word;
   }
@@ -73,7 +73,7 @@
   main {
     width: 100%;
     flex: 1 0 auto;
-    line-height: 1.6;
+    line-height: 1.75;
   }
 
   a:focus-visible,

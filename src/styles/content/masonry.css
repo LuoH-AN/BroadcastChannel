@@ -6,16 +6,21 @@
 @layer components {
   .content {
     .image-list-container {
-      --media-border-radius: 16px;
+      --media-border-radius: var(--radius-media);
 
       position: relative;
       width: calc(100% - var(--box-margin));
       border-radius: var(--media-border-radius);
       overflow: hidden;
+
+      &.image-list-carousel {
+        background: var(--code-background-color);
+      }
     }
 
     .image-carousel-track {
       display: flex;
+      align-items: center;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
@@ -64,14 +69,16 @@
       padding: 0;
       border: 1px solid rgb(255 255 255 / 0.18);
       border-radius: 50%;
-      background: rgb(0 0 0 / 0.45);
+      background: rgb(0 0 0 / 0.42);
       color: #fff;
+      opacity: 0.65;
       cursor: pointer;
       backdrop-filter: blur(4px);
       transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
 
       &:hover {
         background: rgb(0 0 0 / 0.68);
+        opacity: 1;
       }
 
       &:active {
@@ -81,6 +88,18 @@
       &:disabled {
         opacity: 0;
         pointer-events: none;
+      }
+    }
+
+    .image-list-container:hover .image-carousel-btn:not(:disabled) {
+      opacity: 0.95;
+    }
+
+    @media (max-width: 37.5rem) {
+      .image-carousel-btn {
+        width: 30px;
+        height: 30px;
+        opacity: 0.5;
       }
     }
 
